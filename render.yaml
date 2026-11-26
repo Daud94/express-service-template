@@ -1,0 +1,18 @@
+# Render blueprint for this service (staging). DevOps may replace it with K8s manifests later.
+services:
+  - type: web
+    name: SERVICE_NAME-staging
+    runtime: docker
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        sync: false
+      - key: INTERNAL_API_KEY
+        sync: false
+      - key: WEBHOOK_SECRET
+        sync: false
+      - key: DATABASE_URL
+        sync: false

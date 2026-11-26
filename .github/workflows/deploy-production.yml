@@ -1,0 +1,21 @@
+# Dispatched by WayaGram Automation only after a checker approves the production deploy.
+name: deploy-production
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: Release version, required: false }
+      environment: { description: Target, required: false, default: production }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Railway (production)
+        if: ${{ vars.DEPLOY_TARGET == 'railway' }}
+        run: npx -y @railway/cli@4 up --ci --service "${{ vars.RAILWAY_SERVICE }}" --environment production
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN_PRODUCTION }}
+      - name: Deploy to Render (production)
+        if: ${{ vars.DEPLOY_TARGET == 'render' }}
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_PRODUCTION }}"

@@ -1,0 +1,22 @@
+# Dispatched by WayaGram Automation after a change is approved and tagged.
+# Deploys the tag to staging. Swap the deploy step for your platform (Railway, Render, or K8s via DevOps).
+name: deploy-staging
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: Release version, required: false }
+      environment: { description: Target, required: false, default: staging }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Railway (staging)
+        if: ${{ vars.DEPLOY_TARGET == 'railway' }}
+        run: npx -y @railway/cli@4 up --ci --service "${{ vars.RAILWAY_SERVICE }}" --environment staging
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN_STAGING }}
+      - name: Deploy to Render (staging)
+        if: ${{ vars.DEPLOY_TARGET == 'render' }}
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_STAGING }}"
